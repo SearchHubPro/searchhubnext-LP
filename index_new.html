@@ -113,6 +113,8 @@ p { margin: 0; }
 .plan.sold { opacity: .6; }
 .need { font-size: 12px; color: var(--sub); line-height: 1.6; }
 .need.small { font-size: 11px; margin-top: 4px; }
+.plan .sites { grid-column: 1 / -1; font-size: 11px; color: var(--sub); line-height: 1.5; margin: 2px 0 0; }
+.plan .sites.cap { color: #c05621; }
 .btn.soon { background: #cbd5e0; color: #4a5568; box-shadow: none; cursor: default; pointer-events: none; }
 .line-deal { grid-column: 1 / -1; margin-top: 6px; padding: 8px 10px; border-radius: 12px; background: #eafbea; border: 2px solid #06c755; font-size: 13px; line-height: 1.5; text-align: center; }
 .line-deal b { font-size: 18px; color: #06a046; }
@@ -306,7 +308,7 @@ footer a { color: #fff; }
     <div class="txt">
       <span class="chip k">NEXT・極</span>
       <h2 style="margin-top:8px">もっと任せるなら、<br><span class="mark-b">自動で見張る。</span></h2>
-      <p>NEXTは「ウォッチャー」が10サイトを1日2回、自動で巡回。極は「スナイパー」が人気3サイトを何周も高速で。見つけた商品は、相場と利益まで計算済み。</p>
+      <p>NEXTは「ウォッチャー」が10サイトを1日2回、自動で巡回。極は「スナイパー」がメルカリ・Yahoo!フリマ・オフモールの3サイトを何周も高速で。見つけた商品は、相場と利益まで計算済み。</p>
     </div>
     <div class="vis"><div class="phone"><img src="images/lp/sc2_watcher.webp" alt="巡回で見つかった商品の一覧。相場と仕入上限と利益の表" loading="lazy"></div></div>
   </section>
@@ -319,9 +321,9 @@ footer a { color: #fff; }
       <img class="mascot" src="images/lp/mascot.webp" alt="" loading="lazy">
     </div>
     <div class="cmp">
-      <div><s>値段を自動で追いかける</s><b>値段は自分の目で決める。<br>決める材料を1画面に。</b><small>ライバルの値段・手残り・経過日数。セラセンへの直通ボタン付き。</small></div>
+      <div><s>価格改定は別のツールで</s><b>価格改定も、<br>このアプリの中で。</b><small>カートを取られたら自動で追いかける。ライバルの値段と手残りも1画面に。</small></div>
       <div><s>帳簿は別のツールで</s><b>仕入れた瞬間に、帳簿へ。</b><small>二重入力なし。古物台帳のCSVもそのまま。</small></div>
-      <div><s>また別の契約が増える</s><b>いまのKeepaのキーで始められる。</b><small>トークンを抑える「低トークンモード」付き。</small></div>
+      <div><s>また別の契約が増える</s><b>いまのKeepaのキーで始められる。</b><small>Keepaのプランに合わせて、使うトークンを自動で調整します。</small></div>
     </div>
   </section>
 
@@ -347,15 +349,17 @@ footer a { color: #fff; }
         <h3>NEXT</h3>
         <div class="yen">¥5,500 <small>/月</small></div>
         <ul><li>ライトの全部</li><li>ウォッチャー：10サイト自動巡回（1日2回）</li></ul>
+        <p class="sites">メルカリ／Yahoo!フリマ／ヤフオク／オフモール／セカンドストリート／ラクマ／駿河屋／Yahoo!ショッピング／au PAY マーケット／トレファク</p>
         <span class="btn go soon" aria-disabled="true">近日リリース</span>
       </div>
       <div class="plan kiwami" id="cardKiwami">
-        <span class="chip k tag">毎月20名まで</span>
+        <span class="chip k tag">上限10名</span>
         <img src="images/lp/icon-kiwami.webp" alt="" loading="lazy">
         <h3>NEXT極</h3>
         <div class="yen">¥11,000 <small>/月</small></div>
         <ul><li>NEXTの全部</li><li>スナイパー：人気3サイトを何周も高速巡回</li></ul>
-        <div class="slot">今月の残り <span class="bar"><i id="slotFill"></i></span> <span id="slotText">20名 / 月</span></div>
+        <p class="sites">メルカリ／Yahoo!フリマ／オフモール</p>
+        <p class="sites cap">※スナイパー同士で同じ商品の取り合いにならないよう、極は10名までにしています。状況を見て枠を増やすことがあります。</p>
         <span class="btn go soon" id="ctaKiwami" aria-disabled="true">近日リリース</span>
       </div>
     </div>
@@ -416,22 +420,6 @@ footer a { color: #fff; }
   } catch (e) {}
 })();
 
-// NEXT極の今月の残り枠（取れなければ「20名 / 月」のまま）
-(function () {
-  var URL_ = 'https://ihsjwsdwjuapfdhtocmq.supabase.co/rest/v1/rpc/get_kiwami_slots';
-  var KEY = 'sb_publishable_B0Dl0AwnXKzculDEEyMXTQ_ifl052oV';
-  fetch(URL_, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' })
-    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
-    .then(function (d) {
-      var limit = Number(d.limit) || 20, used = Number(d.used) || 0, left = Math.max(0, limit - used);
-      document.getElementById('slotText').textContent = left + ' / ' + limit + '名';
-      document.getElementById('slotFill').style.width = Math.min(100, used / limit * 100) + '%';
-      if (left <= 0) {
-        document.getElementById('cardKiwami').classList.add('sold');
-        var c = document.getElementById('ctaKiwami'); c.textContent = '今月分は受付終了しました'; c.removeAttribute('href');
-      }
-    }).catch(function () {});
-})();
 </script>
 
 </body>
