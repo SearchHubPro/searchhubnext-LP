@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="せどりのリサーチ・巡回・帳簿を1つのアプリで。棚の前でひと目で判定、寝てる間に10サイトを巡回、仕入れたら帳簿まで自動。まずは登録不要の無料版から。">
+<meta property="og:title" content="SearchHub NEXT">
+<meta property="og:description" content="探すのは、こいつに任せる。せどりのリサーチ・巡回・帳簿を1つのアプリで。">
+<meta property="og:image" content="https://searchhubpro.github.io/searchhubnext-LP/images/lp/cover.webp">
+<meta property="og:type" content="website">
+<link rel="icon" href="images/favicon.png">
+<link rel="apple-touch-icon" href="images/favicon.png">
+<title>SearchHub NEXT｜探すのは、こいつに任せる。</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700;900&family=M+PLUS+1p:wght@400;700;800&display=swap">
+<style>
+/* Layout: スマホは1画面ずつ上へめくる紙芝居。絵の上3分の1に見出しを載せる。パソコンは絵と文の2列を下へスクロール */
+:root {
+  --sky: #dff1fb;        /* 絵の空色 */
+  --cream: #fff8ec;      /* 絵のクリーム */
+  --box: #e7a95a;        /* 段ボールの茶 */
+  --ink: #1b2a44;        /* 文字の紺 */
+  --sub: #4d5d78;
+  --blue: #1f8fc4;       /* 胸のPの青 */
+  --orange: #f2762e;     /* 矢印のオレンジ */
+  --line: #d9e4ee;
+  --paper: #ffffff;
+  --night: #1d2a4d;
+  --f-disp: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+  --f-body: "M PLUS 1p", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--cream); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.7; -webkit-text-size-adjust: 100%; }
+img { max-width: 100%; display: block; }
+a { color: inherit; }
+h1, h2, h3 { font-family: var(--f-disp); font-weight: 900; margin: 0; line-height: 1.3; text-wrap: balance; letter-spacing: .01em; }
+p { margin: 0; }
+.chip { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: var(--ink); color: #fff; letter-spacing: .04em; }
+.chip.k { background: var(--orange); }
+
+/* ---------- 共通の部品 ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; font-weight: 800; font-size: 17px; padding: 14px 26px; border-radius: 999px; background: var(--orange); color: #fff; box-shadow: 0 4px 0 #c75a1b; transition: transform .1s; }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #c75a1b; }
+.btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.btn.ghost { background: var(--paper); color: var(--ink); box-shadow: 0 4px 0 var(--line); border: 2px solid var(--ink); }
+.phone { width: min(62vw, 300px); aspect-ratio: 620 / 1341; border-radius: 34px; border: 9px solid #1a1f2b; background: #1a1f2b; overflow: hidden; box-shadow: 0 18px 40px rgba(27, 42, 68, .25); margin-inline: auto; flex: none; }
+.phone img { width: 100%; height: 100%; object-fit: cover; object-position: top; border-radius: 25px; }
+.panel { width: min(80vw, 360px); border-radius: 14px; overflow: hidden; box-shadow: 0 18px 40px rgba(27, 42, 68, .25); margin-inline: auto; background: #fff; flex: none; }
+
+/* ---------- スマホ：1画面ずつ ---------- */
+.pg { position: relative; min-height: 100vh; min-height: 100dvh; scroll-snap-align: start; display: flex; flex-direction: column; overflow: hidden; }
+.pg.art { background: var(--sky); }
+.pg.art .bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+.pg.art .cap { position: relative; padding: calc(28px + env(safe-area-inset-top, 0px)) 22px 0; }
+.pg.art.dark .cap { color: #fff; }
+.cap h1 { font-size: clamp(34px, 10vw, 46px); }
+.cap h2 { font-size: clamp(28px, 8.4vw, 40px); }
+.cap p { margin-top: 10px; font-size: 16px; font-weight: 700; color: var(--sub); }
+.pg.art.dark .cap p { color: #d9e3f7; }
+.cap .lead-b { background: rgba(255, 255, 255, .78); display: inline; padding: 2px 6px; border-radius: 4px; -webkit-box-decoration-break: clone; box-decoration-break: clone; line-height: 2; }
+.pg.art .cta-row { position: relative; margin-top: auto; padding: 0 22px calc(26px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 10px; flex-wrap: wrap; }
+.pg.shot { background: var(--paper); padding: calc(26px + env(safe-area-inset-top, 0px)) 20px calc(22px + env(safe-area-inset-bottom, 0px)); gap: 18px; justify-content: flex-start; }
+.pg.shot:nth-of-type(even) { background: var(--sky); }
+.pg.shot .txt h2 { font-size: clamp(27px, 8vw, 38px); }
+.pg.shot .txt p { margin-top: 8px; color: var(--sub); font-weight: 700; }
+.pg.shot .vis { flex: 1; min-height: 0; display: flex; align-items: flex-start; justify-content: center; }
+.pg.shot .phone { width: auto; height: min(62dvh, 560px); max-width: 78vw; }
+.pg.shot .panel { width: auto; max-width: 86vw; max-height: 60dvh; }
+.pg.shot .panel img { max-height: 60dvh; width: auto; }
+.mark { color: var(--orange); }
+.mark-b { color: var(--blue); }
+
+/* PV */
+.pg.pv { background: var(--cream); padding: calc(24px + env(safe-area-inset-top, 0px)) 20px calc(22px + env(safe-area-inset-bottom, 0px)); gap: 14px; align-items: center; text-align: center; }
+.pv h2 { font-size: clamp(26px, 7.6vw, 38px); }
+.pv p { margin-top: 6px; color: var(--sub); font-weight: 700; }
+.pv video { display: block; height: min(64dvh, 620px); width: auto; max-width: 86vw; aspect-ratio: 9 / 16; border-radius: 24px; background: #1a1f2b; box-shadow: 0 18px 40px rgba(27, 42, 68, .25); }
+
+/* 乗り換え */
+.pg.switch { background: var(--cream); padding: calc(28px + env(safe-area-inset-top, 0px)) 20px 24px; gap: 18px; }
+.switch h2 { font-size: clamp(25px, 7.4vw, 36px); }
+.cmp { display: grid; gap: 12px; }
+.cmp div { background: var(--paper); border: 2px solid var(--ink); border-radius: 16px; padding: 14px 16px; display: grid; gap: 4px; }
+.cmp s { color: var(--sub); font-size: 14px; text-decoration-thickness: 2px; }
+.cmp b { font-family: var(--f-disp); font-size: 19px; line-height: 1.4; }
+.cmp small { color: var(--sub); font-size: 13px; }
+.switch .mascot { width: 110px; margin: -40px 0 -20px auto; }
+
+/* 料金 */
+.pg.price { background: var(--sky); padding: calc(26px + env(safe-area-inset-top, 0px)) 16px 26px; gap: 14px; }
+.price h2 { font-size: clamp(26px, 7.6vw, 38px); }
+.price .note { color: var(--sub); font-size: 13px; font-weight: 700; }
+.plans { display: grid; gap: 12px; }
+.plan { background: var(--paper); border-radius: 18px; border: 2px solid var(--line); padding: 14px; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 12px; align-items: start; position: relative; }
+.plan.free { border-style: dashed; background: var(--cream); }
+.plan.best { border-color: var(--blue); }
+.plan.kiwami { border-color: var(--orange); }
+.plan img { width: 64px; height: 64px; object-fit: contain; grid-row: span 3; }
+.plan h3 { font-size: 20px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.plan .yen { font-family: var(--f-body); font-weight: 800; font-size: 22px; font-variant-numeric: tabular-nums; }
+.plan .yen small { font-size: 12px; color: var(--sub); font-weight: 700; }
+.plan .yen del { font-size: 13px; color: var(--sub); font-weight: 700; margin-right: 4px; }
+.plan ul { margin: 0; padding: 0; list-style: none; font-size: 14px; display: grid; gap: 2px; }
+.plan ul li::before { content: "✓"; color: var(--blue); font-weight: 800; margin-right: 6px; }
+.plan .go { grid-column: 1 / -1; margin-top: 8px; padding: 11px; font-size: 15px; width: 100%; }
+.plan .tag { position: absolute; top: -11px; right: 14px; }
+.slot { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 800; color: var(--orange); }
+.slot .bar { flex: 1; height: 10px; border-radius: 99px; background: #fde3d3; overflow: hidden; }
+.slot .bar i { display: block; height: 100%; width: 0; background: var(--orange); border-radius: 99px; transition: width .6s; }
+.plan.sold { opacity: .6; }
+.need { font-size: 12px; color: var(--sub); line-height: 1.6; }
+
+/* 締め */
+.links { position: relative; display: flex; gap: 8px 16px; flex-wrap: wrap; font-size: 14px; font-weight: 700; margin-top: 12px; }
+.links a { text-decoration: underline; text-underline-offset: 3px; }
+.mail { user-select: all; font-weight: 800; }
+footer { background: var(--ink); color: #c9d4e6; font-size: 12px; padding: 18px 20px calc(18px + env(safe-area-inset-bottom, 0px)); display: flex; gap: 8px 16px; flex-wrap: wrap; scroll-snap-align: end; }
+footer a { color: #fff; }
+
+/* 右の点 */
+.dots { position: fixed; right: 8px; top: 50%; transform: translateY(-50%); display: grid; gap: 7px; z-index: 5; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(27, 42, 68, .25); transition: background .2s, transform .2s; }
+.dots i.on { background: var(--orange); transform: scale(1.35); }
+/* 下の小さい申し込み */
+.mini { position: fixed; left: 50%; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 6; padding: 10px 20px; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.mini.show { opacity: 1; pointer-events: auto; }
+
+@media (max-width: 899px) {
+  /* 1回のスワイプで1画面だけ進む。1画面より長い画面（乗り換え・料金）は中を下まで読める */
+  html { scroll-snap-type: y mandatory; }
+  .pg { scroll-snap-stop: always; }
+}
+
+/* ---------- パソコン：2列 ---------- */
+.topbar { display: none; }
+@media (min-width: 900px) {
+  .dots, .mini { display: none; }
+  .topbar { display: flex; position: sticky; top: 0; z-index: 10; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 40px; background: rgba(255, 248, 236, .94); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+  .topbar .logo { display: flex; align-items: center; gap: 10px; font-family: var(--f-disp); font-weight: 900; font-size: 20px; text-decoration: none; }
+  .topbar .logo img { width: 40px; height: 40px; }
+  .topbar nav { display: flex; gap: 22px; font-weight: 700; font-size: 15px; }
+  .topbar nav a { text-decoration: none; }
+  .topbar nav a:hover { color: var(--orange); }
+  .topbar .btn { padding: 9px 20px; font-size: 15px; }
+  .pg, .pg.shot, .pg.switch, .pg.price, .pg.art { min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 56px; padding: 72px max(40px, calc((100vw - 1120px) / 2)); }
+  .pg.art .bg { position: static; width: 100%; max-width: 440px; height: auto; aspect-ratio: 900 / 1612; border-radius: 28px; box-shadow: 0 20px 50px rgba(27, 42, 68, .2); justify-self: center; }
+  .pg.art { background: var(--cream); }
+  .pg.art.dark { background: var(--night); }
+  .pg.art .cap { padding: 0; }
+  .pg.art .cta-row { padding: 0; margin-top: 26px; }
+  .pg.art > .side { display: flex; flex-direction: column; }
+  .pg.art:nth-of-type(even) .bg { order: 2; }
+  .cap h1 { font-size: 54px; }
+  .cap h2, .pg.shot .txt h2, .switch h2, .price h2 { font-size: 42px; }
+  .cap p, .pg.shot .txt p { font-size: 18px; }
+  .cap .lead-b { background: none; padding: 0; }
+  .pg.shot .vis { order: 0; }
+  .pg.shot:nth-of-type(odd) .vis { order: 2; }
+  .pg.shot .phone { height: 600px; max-width: none; }
+  .pg.shot .panel, .pg.shot .panel img { max-height: 640px; }
+  .pg.pv { text-align: left; }
+  .pv video { height: 640px; max-width: none; justify-self: center; }
+  .pg.switch { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .switch .mascot { width: 220px; margin: 24px 0 0; }
+  .pg.price { display: block; padding-block: 72px; }
+  .pg.price > * + * { margin-top: 18px; }
+  .plans { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .plan { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .plan img { width: 96px; height: 96px; grid-row: auto; margin-inline: auto; }
+  .plan h3 { justify-content: center; text-align: center; }
+  .plan .yen { text-align: center; }
+  .plan .go { margin-top: auto; }
+  footer { padding: 22px max(40px, calc((100vw - 1120px) / 2)); }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn, .slot .bar i, .dots i, .mini { transition: none; } }
+</style>
+
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="#top"><img src="images/lp/mascot.webp" alt="">SearchHub NEXT</a>
+  <nav><a href="#pv">動画</a><a href="#research">調べる</a><a href="#patrol">巡回</a><a href="#ledger">帳簿</a><a href="#switch">乗り換え</a><a href="#price">料金</a><a href="guide.html">使い方ガイド</a></nav>
+  <a class="btn" href="#price">申し込む</a>
+</header>
+
+<main id="deck">
+  <!-- 1 表紙 -->
+  <section class="pg art" id="top">
+    <img class="bg" src="images/lp/cover.webp" alt="段ボールのロボットが虫めがねを持って、たくさんの出品画面の間を走っている">
+    <div class="side">
+      <div class="cap">
+        <span class="chip">せどりのリサーチ・巡回・帳簿</span>
+        <h1 style="margin-top:12px">探すのは、<br>こいつに<span class="mark">任せる。</span></h1>
+        <p><span class="lead-b">調べる・見張る・帳簿をつける。<br>ぜんぶ、1つのアプリで。</span></p>
+      </div>
+      <div class="cta-row">
+        <a class="btn" href="#price">プランを見る</a>
+        <a class="btn ghost" href="https://searchhubpro.github.io/searchhubnext-free/" target="_blank" rel="noopener">無料で試す</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- PV -->
+  <div class="pg pv" id="pv">
+    <div class="txt">
+      <span class="chip">動画でわかる</span>
+      <h2 style="margin-top:8px">まずは、<span class="mark">動画で。</span></h2>
+      <p>店舗せどりも、電脳せどりも。<br>リサーチから帳簿まで、まるっと。</p>
+    </div>
+    <video src="videos/pv.mp4" poster="images/lp/pv_poster.webp" controls playsinline preload="none" aria-label="SearchHub NEXT の紹介動画（約37秒）"></video>
+  </div>
+
+  <!-- 2 困りごと -->
+  <section class="pg art dark">
+    <img class="bg" src="images/lp/night.webp" alt="夜中にスマホとパソコンを見比べる男性の肩に、ロボットが手を置いている">
+    <div class="side">
+      <div class="cap">
+        <h2>夜中まで、<br>フリマに張り付いてない？</h2>
+        <p>10サイトを見て回るだけで、1日が終わる。<br>その「探す」を、まるごと引き受けます。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 一発解析 -->
+  <section class="pg shot" id="research">
+    <div class="txt">
+      <span class="chip">全プラン</span>
+      <h2 style="margin-top:8px">棚の前で、<br><span class="mark">ひと目で判定。</span></h2>
+      <p>バーコードを読むだけ。相場・ランク・鉄板値・利益が1画面に。</p>
+    </div>
+    <div class="vis"><div class="phone"><img src="images/lp/sc_amazon.webp" alt="Amazonリサーチの画面。buybox平均、中古最安、鉄板値、想定利益が出ている" loading="lazy"></div></div>
+  </section>
+
+  <!-- 4 パネル -->
+  <section class="pg shot">
+    <div class="txt">
+      <span class="chip">全プラン・パソコンのChrome</span>
+      <h2 style="margin-top:8px">仕入れ先のページに、<br><span class="mark-b">相場が出る。</span></h2>
+      <p>メルカリを見ながら、右下のパネルで利益まで。そのまま帳簿へ登録。</p>
+    </div>
+    <div class="vis"><div class="panel"><img src="images/lp/sc_panel.webp" alt="リサーチパネル。値動きグラフ、相場、ランク、利益計算、登録ボタン" loading="lazy"></div></div>
+  </section>
+
+  <!-- 5 寝てる間 -->
+  <section class="pg art dark" id="autoresearch">
+    <img class="bg" src="images/lp/sleep.webp" alt="男性が眠っている間に、ロボットがパソコンで商品を調べている" loading="lazy">
+    <div class="side">
+      <div class="cap">
+        <span class="chip k">NEXT・極</span>
+        <h2 style="margin-top:8px">寝てる間に、<br>商品リサーチ。</h2>
+        <p>条件に合う商品を、夜のうちに自動で調べておく。<br>朝には、利益の出そうな候補がリストに。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 巡回 -->
+  <section class="pg shot" id="patrol">
+    <div class="txt">
+      <span class="chip k">NEXT・極</span>
+      <h2 style="margin-top:8px">本業中も、<br><span class="mark">10サイトを見張る。</span></h2>
+      <p>メルカリ・ヤフオク・オフモールほか10サイト。見つけた商品は、相場と利益まで計算済み。</p>
+    </div>
+    <div class="vis"><div class="phone"><img src="images/lp/sc_watcher.webp" alt="巡回で見つかった商品の一覧。相場と仕入上限と利益の表" loading="lazy"></div></div>
+  </section>
+
+  <!-- 7 帳簿 -->
+  <section class="pg shot" id="ledger">
+    <div class="txt">
+      <span class="chip">全プラン</span>
+      <h2 style="margin-top:8px">仕入れたら、<br><span class="mark-b">帳簿まで自動。</span></h2>
+      <p>古物台帳・月別の利益・経費・一括出品。Amazonのレポートを落とせば売上も入る。</p>
+    </div>
+    <div class="vis"><div class="phone"><img src="images/lp/sc_ledger.webp" alt="販売管理の画面。仕入れた商品と想定利益の一覧" loading="lazy"></div></div>
+  </section>
+
+  <!-- 8 乗り換え -->
+  <section class="pg switch" id="switch">
+    <div>
+      <span class="chip">乗り換える方へ</span>
+      <h2 style="margin-top:8px">自動価格改定ツールから、<br>乗り換える方へ。</h2>
+      <img class="mascot" src="images/lp/mascot.webp" alt="" loading="lazy">
+    </div>
+    <div class="cmp">
+      <div><s>値段を自動で追いかける</s><b>値段は自分の目で決める。<br>決める材料を1画面に。</b><small>ライバルの値段・手残り・経過日数。セラセンへの直通ボタン付き。</small></div>
+      <div><s>帳簿は別のツールで</s><b>仕入れた瞬間に、帳簿へ。</b><small>二重入力なし。古物台帳のCSVもそのまま。</small></div>
+      <div><s>また別の契約が増える</s><b>いまのKeepaのキーで始められる。</b><small>トークンを抑える「低トークンモード」付き。</small></div>
+    </div>
+  </section>
+
+  <!-- 9 料金 -->
+  <section class="pg price" id="price">
+    <div>
+      <h2>料金</h2>
+      <p class="note">月額・税込。あとからいつでもプランを変えられます。データはそのままです。</p>
+    </div>
+    <div class="plans">
+      <div class="plan free">
+        <img src="images/lp/icon-free.webp" alt="" loading="lazy">
+        <h3>無料版</h3>
+        <div class="yen">¥0 <small>登録いらず</small></div>
+        <ul><li>Amazonリサーチ（1日20回）</li><li>バーコード読み取り</li></ul>
+        <a class="btn ghost go" href="https://searchhubpro.github.io/searchhubnext-free/" target="_blank" rel="noopener">無料で試す</a>
+      </div>
+      <div class="plan">
+        <span class="chip tag">リリース記念</span>
+        <img src="images/lp/icon-lite.webp" alt="" loading="lazy">
+        <h3>NEXTライト</h3>
+        <div class="yen"><del>¥1,980</del>¥980 <small>/月</small></div>
+        <ul><li>Amazonリサーチ・リサーチパネル（拡張）</li><li>夜の自動リサーチ・仕入れリスト</li><li>仕入れリストから10サイトを手動検索</li><li>帳簿・価格改定・月別・経費</li></ul>
+        <a class="btn go" data-buy href="https://buy.stripe.com/8x2eVc2VMabd9beatv4AU09" target="_blank" rel="noopener">ライトではじめる</a>
+      </div>
+      <div class="plan best">
+        <span class="chip tag" style="background:var(--blue)">おすすめ</span>
+        <img src="images/lp/logo-next.webp" alt="" loading="lazy">
+        <h3>NEXT</h3>
+        <div class="yen">¥2,980 <small>/月</small></div>
+        <ul><li>ライトの全部</li><li>10サイト自動巡回（1日2回）</li></ul>
+        <a class="btn go" data-buy href="https://buy.stripe.com/cNi4gy2VMfvx1IM7hj4AU07" target="_blank" rel="noopener">NEXTではじめる</a>
+      </div>
+      <div class="plan kiwami" id="cardKiwami">
+        <span class="chip k tag">毎月20名まで</span>
+        <img src="images/lp/icon-kiwami.webp" alt="" loading="lazy">
+        <h3>NEXT極</h3>
+        <div class="yen">¥4,980 <small>/月</small></div>
+        <ul><li>NEXTの全部</li><li>人気3サイトを何周も高速巡回</li></ul>
+        <div class="slot">今月の残り <span class="bar"><i id="slotFill"></i></span> <span id="slotText">20名 / 月</span></div>
+        <a class="btn go" id="ctaKiwami" data-buy href="https://buy.stripe.com/7sY5kCaoebfh0EI9pr4AU08" target="_blank" rel="noopener">極ではじめる</a>
+      </div>
+    </div>
+    <p class="need">使うのに必要なもの：Keepa（有料版）とAmazonセラーセントラル。夜の自動リサーチは、Keepaの49ユーロ以上のプランで動きます（29ユーロプランの方は、仕入れリストに手で登録して10サイトボタンで探せます）。巡回（NEXT・極）は、つけっぱなしにできるWindowsのパソコンとChrome。</p>
+  </section>
+
+  <!-- 10 締め -->
+  <section class="pg art" id="end">
+    <img class="bg" src="images/lp/happy.webp" alt="届いた商品を開けて喜ぶ男性と、帳簿を抱えてピースするロボット" loading="lazy">
+    <div class="side">
+      <div class="cap">
+        <h2>探す時間を、<br><span class="mark">自分の時間に。</span></h2>
+        <div class="links">
+          <a href="guide.html">使い方ガイド</a><a href="guide.html#video">使い方の動画</a>
+        </div>
+        <p style="margin-top:10px"><span class="lead-b">お問い合わせ：<span class="mail">searchhubnext@gmail.com</span></span></p>
+      </div>
+      <div class="cta-row">
+        <a class="btn" href="#price">プランを選ぶ</a>
+      </div>
+    </div>
+  </section>
+  <footer>
+    <span>© SearchHub NEXT</span>
+    <a href="tokushoho.html">特定商取引法に基づく表記</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+  </footer>
+</main>
+
+<div class="dots" id="dots" aria-hidden="true"></div>
+<a class="btn mini" id="mini" href="#price">プランを見る</a>
+
+<script>
+// 右の点と、下の小さい申し込みボタン（スマホだけ）
+(function () {
+  var pages = Array.prototype.slice.call(document.querySelectorAll('.pg'));
+  var dots = document.getElementById('dots'), mini = document.getElementById('mini');
+  pages.forEach(function () { dots.appendChild(document.createElement('i')); });
+  var hideMini = { top: 1, pv: 1, price: 1, end: 1 };
+  if (!('IntersectionObserver' in window)) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var i = pages.indexOf(e.target);
+      Array.prototype.forEach.call(dots.children, function (d, k) { d.classList.toggle('on', k === i); });
+      mini.classList.toggle('show', !hideMini[e.target.id]);
+    });
+  }, { threshold: 0.55 });
+  pages.forEach(function (p) { io.observe(p); });
+})();
+
+// 紹介の印：?p=印 で開くと、申し込みボタンに付けて Stripe に渡す
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('p');
+    if (!p || !/^[A-Za-z0-9_-]{1,40}$/.test(p)) return;
+    document.querySelectorAll('[data-buy]').forEach(function (a) {
+      a.href += (a.href.indexOf('?') < 0 ? '?' : '&') + 'client_reference_id=' + encodeURIComponent(p);
+    });
+  } catch (e) {}
+})();
+
+// NEXT極の今月の残り枠（取れなければ「20名 / 月」のまま）
+(function () {
+  var URL_ = 'https://ihsjwsdwjuapfdhtocmq.supabase.co/rest/v1/rpc/get_kiwami_slots';
+  var KEY = 'sb_publishable_B0Dl0AwnXKzculDEEyMXTQ_ifl052oV';
+  fetch(URL_, { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' }, body: '{}' })
+    .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+    .then(function (d) {
+      var limit = Number(d.limit) || 20, used = Number(d.used) || 0, left = Math.max(0, limit - used);
+      document.getElementById('slotText').textContent = left + ' / ' + limit + '名';
+      document.getElementById('slotFill').style.width = Math.min(100, used / limit * 100) + '%';
+      if (left <= 0) {
+        document.getElementById('cardKiwami').classList.add('sold');
+        var c = document.getElementById('ctaKiwami'); c.textContent = '今月分は受付終了しました'; c.removeAttribute('href');
+      }
+    }).catch(function () {});
+})();
+</script>
+
+</body>
+</html>
